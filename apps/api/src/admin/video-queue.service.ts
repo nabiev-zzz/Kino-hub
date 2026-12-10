@@ -50,7 +50,7 @@ export class VideoQueueService implements OnModuleInit, OnModuleDestroy {
       console.error("Failed to synchronize video job status", id, error);
     }
   }
-  async enqueueMovie(movieId: string, mediaAssetId: string) {
+  async enqueueMovie(movieId: string, mediaAssetId: string, uploadSessionId?: string) {
     if (!mediaAssetId) throw new BadRequestException("mediaAssetId is required");
     const asset = await this.prisma.mediaAsset.findFirst({
       where: { id: mediaAssetId, movieId, kind: MediaKind.VIDEO, objectKey: { not: null } },
@@ -62,7 +62,7 @@ export class VideoQueueService implements OnModuleInit, OnModuleDestroy {
     if (!this.queue) throw new Error("Video queue is not ready");
 
     const record = await this.prisma.videoJob.create({
-      data: { movieId, status: VideoJobStatus.QUEUED },
+      data: { movieId, uploadSessionId, status: VideoJobStatus.QUEUED },
     });
     try {
       await this.queue.add("transcode", {
