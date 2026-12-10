@@ -30,13 +30,16 @@ All routes below require the `x-admin-key` header. Configure `ADMIN_API_KEY` onl
 - `POST /api/v1/admin/movies/:id/publish` — publish content.
 - `POST /api/v1/admin/movies/:id/archive` — archive content.
 - The shared admin key is a temporary server-side protection mechanism, not the final staff identity system. Replace it with individual admin accounts, role-based access and MFA before public production use.
-- No browser-based Admin CMS interface has been built yet; these are protected API endpoints only.
+- A responsive Admin workspace is available at `/admin`, with a secure login, content list, search, status filters, create/edit, publish and archive actions.
+- The browser never receives the API key from a server response. The key is held in an HttpOnly, SameSite=Strict session cookie and forwarded only by a Next.js server route.
+- Configure `KINOHUB_API_URL` and the same `ADMIN_API_KEY` in the web host environment; configure `ADMIN_API_KEY` on the API host as well.
 
 ## First release scope
 - Responsive discovery and catalog UI.
 - Authentication foundation.
 - Movie, series and genre metadata APIs.
 - Search and detail pages.
+- Responsive Admin CMS workspace and server-side API proxy.
 - Admin content-management foundation.
 - Health endpoint and deployment configuration.
 
