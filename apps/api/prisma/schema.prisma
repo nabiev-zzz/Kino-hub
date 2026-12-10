@@ -205,6 +205,7 @@ model User {
 }
 
 model Favorite {
+  id        String   @id @default(cuid())
   userId    String
   movieId   String?
   episodeId String?
@@ -213,7 +214,8 @@ model Favorite {
   episode   Episode? @relation(fields: [episodeId], references: [id], onDelete: Cascade)
   createdAt DateTime @default(now())
 
-  @@id([userId, movieId, episodeId])
+  @@unique([userId, movieId])
+  @@unique([userId, episodeId])
   @@index([movieId])
   @@index([episodeId])
 }
@@ -230,7 +232,8 @@ model WatchProgress {
   movie            Movie?   @relation(fields: [movieId], references: [id], onDelete: Cascade)
   episode          Episode? @relation(fields: [episodeId], references: [id], onDelete: Cascade)
 
-  @@unique([userId, movieId, episodeId])
+  @@unique([userId, movieId])
+  @@unique([userId, episodeId])
   @@index([userId, lastWatchedAt])
 }
 
@@ -246,7 +249,8 @@ model Rating {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  @@unique([userId, movieId, episodeId])
+  @@unique([userId, movieId])
+  @@unique([userId, episodeId])
   @@index([movieId, value])
 }
 
