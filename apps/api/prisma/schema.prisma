@@ -324,7 +324,7 @@ model WatchEvent {
 
 model UploadSession {
   id           String       @id @default(cuid())
-  userId       String
+  userId       String?
   movieId      String?
   objectKey    String
   uploadId     String?
@@ -332,7 +332,7 @@ model UploadSession {
   mimeType     String
   totalBytes   BigInt
   status       UploadStatus @default(INITIATED)
-  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user         User?        @relation(fields: [userId], references: [id], onDelete: SetNull)
   movie        Movie?       @relation(fields: [movieId], references: [id], onDelete: SetNull)
   videoJobs    VideoJob[]
   createdAt    DateTime     @default(now())
