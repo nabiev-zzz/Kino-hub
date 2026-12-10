@@ -1,3 +1,5 @@
+"use client";
+
 const films = [
   { title: "Yulduzlar orasida", original: "Across the Stars", year: 2025, genre: "Fantastika", rating: "8.7", tone: "violet", label: "Tavsiya" },
   { title: "So‘nggi manzil", original: "The Last Horizon", year: 2024, genre: "Sarguzasht", rating: "8.2", tone: "blue", label: "Mashhur" },
@@ -21,7 +23,7 @@ export default function HomePage() {
         <div className="header-actions">
           <button className="icon-button" aria-label="Qidirish">⌕</button>
           <button className="language-button">UZ <span>⌄</span></button>
-          <button className="theme-button" aria-label="Rang rejimini almashtirish" onClick="this">◐</button>
+          <button className="theme-button" aria-label="Rang rejimini almashtirish" type="button" onClick={() => { document.documentElement.dataset.theme = document.documentElement.dataset.theme === "light" ? "dark" : "light"; }}>◐</button>
           <a className="login-button" href="#login">Kirish</a>
         </div>
       </header>
