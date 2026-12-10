@@ -26,3 +26,11 @@ No client-facing policies exist for `User`, `Favorite` or `WatchProgress`. Keep 
 The server-side PostgreSQL credential is private and must never be sent to browsers or mobile clients. A privileged database connection can bypass ordinary RLS checks; therefore API authorization remains mandatory even with RLS enabled. Do not expose the service-role key or database password.
 
 Before enabling any new client operation, design a least-privilege RLS policy for that exact operation and test it with anon and authenticated roles.
+
+## Initial Admin API
+
+- Admin routes are protected by a shared `x-admin-key` header checked server-side.
+- Configure `ADMIN_API_KEY` as a long random secret in the hosting provider's secret/environment settings only.
+- Never add the real key to Git, client-side JavaScript, mobile app bundles, screenshots or public support messages.
+- This shared key is a temporary bootstrap control. Before public production, replace it with individual staff identities, role-based permissions, MFA, audit logging and rate limiting.
+- Do not place a privileged database key or connection string in the web app.
