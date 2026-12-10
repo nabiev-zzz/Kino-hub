@@ -1,15 +1,17 @@
-name: API build
+name: KinoHub CI
 
 on:
   push:
     branches: [main]
     paths:
       - "apps/api/**"
+      - "apps/web/**"
       - "package.json"
       - ".github/workflows/api-build.yml"
   pull_request:
     paths:
       - "apps/api/**"
+      - "apps/web/**"
       - "package.json"
       - ".github/workflows/api-build.yml"
   workflow_dispatch:
@@ -28,5 +30,7 @@ jobs:
         run: npm install
       - name: Generate Prisma client
         run: npm run prisma:generate --workspace @kinohub/api
+      - name: Build web
+        run: npm run build:web
       - name: Build API
         run: npm run build:api
