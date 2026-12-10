@@ -7,14 +7,50 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-enum ContentType { MOVIE SERIES }
-enum ContentStatus { DRAFT PUBLISHED ARCHIVED }
-enum MediaKind { POSTER BACKDROP TRAILER VIDEO SUBTITLE }
-enum UserRole { USER MODERATOR ADMIN }
-enum CommentStatus { PENDING APPROVED HIDDEN }
-enum UploadStatus { INITIATED UPLOADING COMPLETED FAILED }
-enum VideoJobStatus { QUEUED PROCESSING COMPLETED FAILED }
-enum VideoResolution { P360 P480 P720 P1080 }
+enum ContentType {
+  MOVIE
+  SERIES
+}
+enum ContentStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+enum MediaKind {
+  POSTER
+  BACKDROP
+  TRAILER
+  VIDEO
+  SUBTITLE
+}
+enum UserRole {
+  USER
+  MODERATOR
+  ADMIN
+}
+enum CommentStatus {
+  PENDING
+  APPROVED
+  HIDDEN
+}
+enum UploadStatus {
+  INITIATED
+  UPLOADING
+  COMPLETED
+  FAILED
+}
+enum VideoJobStatus {
+  QUEUED
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+enum VideoResolution {
+  P360
+  P480
+  P720
+  P1080
+}
 
 model Genre {
   id        String       @id @default(cuid())
