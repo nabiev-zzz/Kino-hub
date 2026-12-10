@@ -131,9 +131,10 @@ export class AdminService {
       if (!allowed.has(key)) throw new BadRequestException(`Unsupported field: ${key}`);
     }
     const input = body as Partial<MovieInput>;
-    if (creating || input.titleUz !== undefined) {
-      if (typeof input.titleUz !== "string" || !input.titleUz.trim()) {
-        throw new BadRequestException("titleUz is required");
+    for (const key of ["titleUz", "synopsisUz"] as const) {
+      if ((creating || input[key] !== undefined) &&
+          (typeof input[key] !== "string" || !input[key]?.trim())) {
+        throw new BadRequestException(`${key} is required`);
       }
     }
     if (creating || input.slug !== undefined) {
@@ -141,9 +142,13 @@ export class AdminService {
         throw new BadRequestException("slug must contain lowercase letters, numbers and hyphens");
       }
     }
-    if (creating || input.synopsisUz !== undefined) {
-      if (typeof input.synopsisUz !== "string" || !input.synopsisUz.trim()) {
-        throw new BadRequestException("synopsisUz is required");
+
+    const textFields = ["titleUz", "titleRu", "titleEn", "synopsisUz", "synopsisRu", "synopsisEn",
+      "ageRating", "country", "director"] as const;
+    for (const key of textFields) {
+      const value = input[key];
+      if (value !== undefined && value !== null && typeof value !== "string") {
+        throw new BadRequestException(`${key} must be a string or null`);
       }
     }
     if (input.type !== undefined && !Object.values(ContentType).includes(input.type)) {
@@ -151,15 +156,20 @@ export class AdminService {
     }
     for (const key of ["releaseYear", "durationMinutes"] as const) {
       const value = input[key];
-      if (value !== undefined && value !== null && (!Number.isInteger(value) || value < 1)) {
-        throw new BadRequestException(`${key} must be a positive integer`);
+      const maximum = key === "releaseYear" ? 2100 : 1000;
+      if (value !== undefined && value !== null &&
+          (!Number.isInteger(value) || value < 1 || value > maximum)) {
+        throw new BadRequestException(`${key} must be an integer from 1 to ${maximum}`);
       }
     }
-    if (input.cast !== undefined && (!Array.isArray(input.cast) || input.cast.some((v) => typeof v !== "string"))) {
+    if (input.cast !== undefined &&
+        (!Array.isArray(input.cast) || input.cast.some((v) => typeof v !== "string"))) {
       throw new BadRequestException("cast must be an array of strings");
     }
-    if (input.genreIds !== undefined && (!Array.isArray(input.genreIds) || input.genreIds.some((v) => typeof v !== "string"))) {
-      throw new BadRequestException("genreIds must be an array of genre IDs");
+    if (input.genreIds !== undefined &&
+        (!Array.isArray(input.genreIds) || input.genreIds.some((v) => typeof v !== "string" || !v.trim()) ||
+          new Set(input.genreIds).size !== input.genreIds.length)) {
+      throw new BadRequestException("genreIds must contain unique non-empty genre IDs");
     }
     if (input.featured !== undefined && typeof input.featured !== "boolean") {
       throw new BadRequestException("featured must be boolean");
