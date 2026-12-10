@@ -54,6 +54,8 @@ export default function HomePage() {
 
       {rows.slice(1).map(row => <section className="catalog-section compact-section" key={row.title}><div className="section-heading"><div><p className="section-kicker">KINOHUB TANLOVI</p><h2>{row.title}</h2></div><a href="#all">Barchasini ko‘r <span>↗</span></a></div><div className="text-strip">{row.items.map(item => <span key={item.title}>{item.title}</span>)}</div></section>)}
 
+      <section className="avengers-feature"><div><p className="section-kicker">MAXSUS KOLLEKSIYA · MARVEL STUDIOS</p><h2>Qasoskorlar dostoni</h2><p>To‘rt filmni chiqarilgan tartibda kashf eting.</p></div><a href="/qasoskorlar">Kolleksiyani ko‘r <span>↗</span></a></section>
+
       <section className="membership" id="about"><div><p className="section-kicker">KINOHUB BILAN</p><h2>Yaxshi hikoyalar<br />shu yerdan boshlanadi.</h2></div><p>Kino olamini kashf eting. Platformadagi tomosha imkoniyatlari kontent litsenziyasi va hududiy mavjudlikka bog‘liq.</p><a href="#login">Hisob yaratish ↗</a></section>
       <footer><a className="brand" href="#"><span className="brand-mark">K</span>Kino<span>Hub</span></a><p>© 2026 KinoHub. Barcha huquqlar himoyalangan.</p><span>Hikoyalar bir joyda.</span></footer>
     </main>
