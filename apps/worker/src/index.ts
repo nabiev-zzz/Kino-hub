@@ -3,7 +3,7 @@ import IORedis from "ioredis";
 import { S3Client, GetObjectCommand, PutObjectCommand } from "@aws-sdk/client-s3";
 import { spawn } from "node:child_process";
 import { createWriteStream } from "node:fs";
-import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readdir, readFile, rm, writeFile, statfs } from "node:fs/promises";
 import path from "node:path";
 import { pipeline } from "node:stream/promises";
 
@@ -62,12 +62,12 @@ async function transcode(job: Job<TranscodeJob>): Promise<void> {
   }
 
   await mkdir(workRoot, { recursive: true });
-  const tempDir = await mkdtemp(path.join(workRoot, "job-"));
+  const disk = await statfs(workRoot);\n  const freeBytes = disk.bavail * disk.bsize;\n  const minimumFree = Number(process.env.VIDEO_MIN_FREE_DISK_BYTES ?? 12_000_000_000);\n  const maximumSource = Number(process.env.VIDEO_MAX_SOURCE_BYTES ?? 20 * 1024 * 1024 * 1024);\n  if (!Number.isSafeInteger(minimumFree) || freeBytes < minimumFree) throw new Error(`Insufficient worker disk space: ${freeBytes} bytes free`);\n  const tempDir = await mkdtemp(path.join(workRoot, "job-"));
   const sourcePath = path.join(tempDir, "source");
   const outputDir = path.join(tempDir, "hls");
   try {
     const source = await s3.send(new GetObjectCommand({ Bucket: bucket, Key: sourceObjectKey }));
-    if (!source.Body) throw new Error("Source object is empty");
+    if (!source.Body) throw new Error("Source object is empty");\n    if (!source.ContentLength || source.ContentLength > maximumSource) throw new Error("Source file exceeds configured worker limit");\n    if (freeBytes < source.ContentLength * 2) throw new Error("Worker disk must have at least twice the source file size free");
     await pipeline(source.Body as NodeJS.ReadableStream, createWriteStream(sourcePath));
     await mkdir(outputDir, { recursive: true });
 
