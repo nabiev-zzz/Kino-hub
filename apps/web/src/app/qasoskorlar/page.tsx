@@ -2,10 +2,10 @@ import Link from "next/link";
 import styles from "./avengers.module.css";
 
 const films = [
-  { slug: "qasoskorlar-2012", title: "Qasoskorlar", original: "The Avengers", year: "2012", duration: "2 soat 23 daqiqa", tone: "one", number: "01", description: "Qahramonlar ilk bor birlashib, Yer yuziga tahdid solayotgan kuchga qarshi turadi." },
-  { slug: "qasoskorlar-altron-davri-2015", title: "Qasoskorlar: Altron davri", original: "Avengers: Age of Ultron", year: "2015", duration: "2 soat 21 daqiqa", tone: "two", number: "02", description: "Qasoskorlar nazoratdan chiqqan sun’iy intellekt — Altronni to‘xtatishga urinadi." },
-  { slug: "qasoskorlar-cheksizlik-jangi-2018", title: "Qasoskorlar: Cheksizlik jangi", original: "Avengers: Infinity War", year: "2018", duration: "2 soat 29 daqiqa", tone: "three", number: "03", description: "Thanos Cheksizlik toshlarini izlar ekan, butun koinot taqdiri xavf ostida qoladi." },
-  { slug: "qasoskorlar-intiho-2019", title: "Qasoskorlar: Intiho", original: "Avengers: Endgame", year: "2019", duration: "3 soat 01 daqiqa", tone: "four", number: "04", description: "Omon qolgan qahramonlar yo‘qotilganlarni qaytarish uchun so‘nggi rejani tuzadi." },
+  { slug: "qasoskorlar-2012", title: "Qasoskorlar", original: "The Avengers", year: "2012", duration: "2 soat 23 daqiqa", tone: "one", number: "01", poster: "https://image.tmdb.org/t/p/w500/RYMX2wcKCBAr24UyPD7xwmjaTn.jpg", description: "Qahramonlar ilk bor birlashib, Yer yuziga tahdid solayotgan kuchga qarshi turadi." },
+  { slug: "qasoskorlar-altron-davri-2015", title: "Qasoskorlar: Altron davri", original: "Avengers: Age of Ultron", year: "2015", duration: "2 soat 21 daqiqa", tone: "two", number: "02", poster: "https://image.tmdb.org/t/p/w500/t90Y3G8UGQp0f0DrP60wRu9gfrH.jpg", description: "Qasoskorlar nazoratdan chiqqan sun’iy intellekt — Altronni to‘xtatishga urinadi." },
+  { slug: "qasoskorlar-cheksizlik-jangi-2018", title: "Qasoskorlar: Cheksizlik jangi", original: "Avengers: Infinity War", year: "2018", duration: "2 soat 29 daqiqa", tone: "three", number: "03", poster: "https://image.tmdb.org/t/p/w500/7WsyChQLEftFiDOVTGkv3hFpyyt.jpg", description: "Thanos Cheksizlik toshlarini izlar ekan, butun koinot taqdiri xavf ostida qoladi." },
+  { slug: "qasoskorlar-intiho-2019", title: "Qasoskorlar: Intiho", original: "Avengers: Endgame", year: "2019", duration: "3 soat 01 daqiqa", tone: "four", number: "04", poster: "https://image.tmdb.org/t/p/w500/or06FN3Dka5tukK1e9sl16pB3iy.jpg", description: "Omon qolgan qahramonlar yo‘qotilganlarni qaytarish uchun so‘nggi rejani tuzadi." },
 ];
 
 export default function AvengersCollectionPage() {
@@ -29,7 +29,7 @@ export default function AvengersCollectionPage() {
             <Link href={"/filmlar/" + film.slug} className={styles.card} key={film.slug}>
               <div className={styles.poster + " " + styles[film.tone]}>
                 <span className={styles.number}>{film.number}</span>
-                <span className={styles.symbol}>✦</span>
+                <img className={styles.posterImage} src={film.poster} alt={film.original + " official poster"} loading="lazy" />
                 <span className={styles.posterTitle}>MARVEL<br />STUDIOS</span>
               </div>
               <div className={styles.details}><div><h3>{film.title}</h3><p>{film.original}</p><small>{film.year} · {film.duration}</small></div><span className={styles.arrow}>↗</span></div>
