@@ -62,12 +62,12 @@ async function transcode(job: Job<TranscodeJob>): Promise<void> {
   }
 
   await mkdir(workRoot, { recursive: true });
-  const disk = await statfs(workRoot);\n  const freeBytes = disk.bavail * disk.bsize;\n  const minimumFree = Number(process.env.VIDEO_MIN_FREE_DISK_BYTES ?? 12_000_000_000);\n  const maximumSource = Number(process.env.VIDEO_MAX_SOURCE_BYTES ?? 20 * 1024 * 1024 * 1024);\n  if (!Number.isSafeInteger(minimumFree) || freeBytes < minimumFree) throw new Error(`Insufficient worker disk space: ${freeBytes} bytes free`);\n  const tempDir = await mkdtemp(path.join(workRoot, "job-"));
+  const disk = await statfs(workRoot);\n  const freeBytes = disk.bavail * disk.bsize;\n  const minimumFree = Number(process.env.VIDEO_MIN_FREE_DISK_BYTES ?? 25_000_000_000);\n  const maximumSource = Number(process.env.VIDEO_MAX_SOURCE_BYTES ?? 20 * 1024 * 1024 * 1024);\n  if (!Number.isSafeInteger(minimumFree) || freeBytes < minimumFree) throw new Error(`Insufficient worker disk space: ${freeBytes} bytes free`);\n  const tempDir = await mkdtemp(path.join(workRoot, "job-"));
   const sourcePath = path.join(tempDir, "source");
   const outputDir = path.join(tempDir, "hls");
   try {
     const source = await s3.send(new GetObjectCommand({ Bucket: bucket, Key: sourceObjectKey }));
-    if (!source.Body) throw new Error("Source object is empty");\n    if (!source.ContentLength || source.ContentLength > maximumSource) throw new Error("Source file exceeds configured worker limit");\n    if (freeBytes < source.ContentLength * 2) throw new Error("Worker disk must have at least twice the source file size free");
+    if (!source.Body) throw new Error("Source object is empty");\n    if (!source.ContentLength || source.ContentLength > maximumSource) throw new Error("Source file exceeds configured worker limit");\n    if (freeBytes < Math.max(minimumFree, source.ContentLength * 3)) throw new Error("Worker disk must have at least 25 GB free and three times the source file size available");
     await pipeline(source.Body as NodeJS.ReadableStream, createWriteStream(sourcePath));
     await mkdir(outputDir, { recursive: true });
 
