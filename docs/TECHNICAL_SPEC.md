@@ -64,3 +64,5 @@ The migration and seed steps require a reachable PostgreSQL instance. Do not put
 - Eight starter genre rows have been inserted.
 - The API server must connect using a private PostgreSQL connection string stored as a server environment variable. Never expose it in browser code or commit it to Git.
 - Before enabling any Supabase Data API access, define and review Row Level Security policies. RLS is currently disabled on the nine application tables; see the security review before exposing the database directly to client applications.
+
+- RLS is enabled on all nine application tables. Public SELECT is limited to published catalog metadata, published series episodes/seasons, and poster/backdrop/trailer assets. User, favorites and watch-progress tables have no direct client policies.
