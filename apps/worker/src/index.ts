@@ -11,10 +11,10 @@ if (!redisUrl) throw new Error("REDIS_URL is required");
 const connection = new IORedis(redisUrl, { maxRetriesPerRequest: null });
 
 const profiles = [
-  { name: "360p", height: 360, bandwidth: 800000 },
-  { name: "480p", height: 480, bandwidth: 1400000 },
-  { name: "720p", height: 720, bandwidth: 2800000 },
-  { name: "1080p", height: 1080, bandwidth: 5000000 },
+  { name: "360p", height: 360, width: 640, bandwidth: 800000 },
+  { name: "480p", height: 480, width: 854, bandwidth: 1400000 },
+  { name: "720p", height: 720, width: 1280, bandwidth: 2800000 },
+  { name: "1080p", height: 1080, width: 1920, bandwidth: 5000000 },
 ];
 
 function runFfmpeg(args: string[]): Promise<void> {
