@@ -1,4 +1,5 @@
 import { Body, Controller, Get, Post, Req, UseGuards } from "@nestjs/common";
+import { Throttle } from "@nestjs/throttler";
 import { IsEmail, IsOptional, IsString, MaxLength, MinLength } from "class-validator";
 import type { Request } from "express";
 import { AuthService } from "./auth.service";
@@ -18,11 +19,13 @@ class LoginDto {
 export class AuthController {
   constructor(private readonly auth: AuthService) {}
 
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @Post("register")
   register(@Body() body: RegisterDto) {
     return this.auth.register(body);
   }
 
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @Post("login")
   login(@Body() body: LoginDto) {
     return this.auth.login(body);
