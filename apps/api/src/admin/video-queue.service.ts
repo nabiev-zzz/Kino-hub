@@ -1,6 +1,6 @@
 import { BadRequestException, Injectable, OnModuleDestroy, OnModuleInit } from "@nestjs/common";
 import { MediaKind, VideoJobStatus } from "@prisma/client";
-import { Queue } from "bullmq";
+import { Queue, QueueEvents } from "bullmq";
 import IORedis from "ioredis";
 import { PrismaService } from "../prisma/prisma.service";
 
@@ -10,6 +10,7 @@ type VideoTranscodePayload = { assetId: string; sourceObjectKey: string; outputP
 export class VideoQueueService implements OnModuleInit, OnModuleDestroy {
   private connection?: IORedis;
   private queue?: Queue<VideoTranscodePayload>;
+  private events?: QueueEvents;
 
   constructor(private readonly prisma: PrismaService) {}
 
@@ -18,14 +19,37 @@ export class VideoQueueService implements OnModuleInit, OnModuleDestroy {
     if (!redisUrl) throw new Error("REDIS_URL is required for video processing");
     this.connection = new IORedis(redisUrl, { maxRetriesPerRequest: null });
     this.queue = new Queue<VideoTranscodePayload>("video-transcode", { connection: this.connection });
-    await this.queue.waitUntilReady();
+    this.events = new QueueEvents("video-transcode", { connection: this.connection });
+    this.events.on("active", ({ jobId }) => { void this.updateStatus(jobId, VideoJobStatus.PROCESSING); });
+    this.events.on("completed", ({ jobId }) => { void this.updateStatus(jobId, VideoJobStatus.COMPLETED, 100); });
+    this.events.on("failed", ({ jobId, failedReason }) => { void this.updateStatus(jobId, VideoJobStatus.FAILED, undefined, failedReason); });
+    this.events.on("progress", ({ jobId, data }) => {
+      const progress = typeof data === "number" ? Math.max(0, Math.min(100, Math.round(data))) : undefined;
+      if (progress !== undefined) void this.prisma.videoJob.updateMany({ where: { id: jobId }, data: { progress } });
+    });
+    await Promise.all([this.queue.waitUntilReady(), this.events.waitUntilReady()]);
   }
 
   async onModuleDestroy(): Promise<void> {
+    await this.events?.close();
     await this.queue?.close();
     await this.connection?.quit();
   }
 
+  private async updateStatus(id: string, status: VideoJobStatus, progress?: number, errorMessage?: string) {
+    try {
+      await this.prisma.videoJob.updateMany({
+        where: { id },
+        data: {
+          status,
+          ...(progress === undefined ? {} : { progress }),
+          ...(errorMessage === undefined ? {} : { errorMessage: errorMessage.slice(0, 4000) }),
+        },
+      });
+    } catch (error) {
+      console.error("Failed to synchronize video job status", id, error);
+    }
+  }
   async enqueueMovie(movieId: string, mediaAssetId: string) {
     if (!mediaAssetId) throw new BadRequestException("mediaAssetId is required");
     const asset = await this.prisma.mediaAsset.findFirst({
