@@ -91,7 +91,7 @@ async function transcode(job: Job<TranscodeJob>): Promise<void> {
       master.push(`#EXT-X-STREAM-INF:BANDWIDTH=${profile.bandwidth},RESOLUTION=${profile.width}x${profile.height}`);
       master.push(`${profile.name}/index.m3u8`);
     }
-    await writeFile(path.join(outputDir, "master.m3u8"), master.join("\\n") + "\\n", "utf8");
+    await writeFile(path.join(outputDir, "master.m3u8"), master.join("\n") + "\n", "utf8");
     await uploadTree(outputDir, outputPrefix);
     await job.updateProgress(100);
     console.log(`Uploaded HLS asset ${assetId} to ${outputPrefix}`);
