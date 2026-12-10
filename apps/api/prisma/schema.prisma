@@ -1,0 +1,162 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ContentType {
+  MOVIE
+  SERIES
+}
+
+enum ContentStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum MediaKind {
+  POSTER
+  BACKDROP
+  TRAILER
+  VIDEO
+  SUBTITLE
+}
+
+model Genre {
+  id        String       @id @default(cuid())
+  nameUz    String
+  nameRu    String?
+  nameEn    String?
+  slug      String       @unique
+  movies    MovieGenre[]
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+}
+
+model Movie {
+  id              String         @id @default(cuid())
+  titleUz         String
+  titleRu         String?
+  titleEn         String?
+  slug            String         @unique
+  synopsisUz      String         @db.Text
+  synopsisRu      String?        @db.Text
+  synopsisEn      String?        @db.Text
+  type            ContentType    @default(MOVIE)
+  status          ContentStatus  @default(DRAFT)
+  releaseYear     Int?
+  durationMinutes Int?
+  ageRating       String?
+  country         String?
+  director        String?
+  cast            String[]       @default([])
+  featured        Boolean        @default(false)
+  publishedAt     DateTime?
+  genres          MovieGenre[]
+  media           MediaAsset[]
+  seasons         Season[]
+  watchProgress   WatchProgress[]
+  favorites       Favorite[]
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  @@index([status, publishedAt])
+  @@index([type, status])
+  @@index([featured, publishedAt])
+  @@index([releaseYear])
+}
+
+model MovieGenre {
+  movieId String
+  genreId String
+  movie   Movie  @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  genre   Genre  @relation(fields: [genreId], references: [id], onDelete: Cascade)
+
+  @@id([movieId, genreId])
+  @@index([genreId])
+}
+
+model Season {
+  id        String   @id @default(cuid())
+  movieId   String
+  number    Int
+  title     String?
+  movie     Movie    @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  episodes  Episode[]
+  createdAt DateTime @default(now())
+
+  @@unique([movieId, number])
+}
+
+model Episode {
+  id              String       @id @default(cuid())
+  seasonId         String
+  number           Int
+  titleUz          String
+  titleRu          String?
+  titleEn          String?
+  synopsisUz       String?      @db.Text
+  durationMinutes  Int?
+  season            Season      @relation(fields: [seasonId], references: [id], onDelete: Cascade)
+  media             MediaAsset[]
+  createdAt         DateTime    @default(now())
+
+  @@unique([seasonId, number])
+}
+
+model MediaAsset {
+  id          String    @id @default(cuid())
+  movieId     String?
+  episodeId   String?
+  kind        MediaKind
+  url         String
+  language    String?
+  label       String?
+  isPrimary   Boolean   @default(false)
+  movie       Movie?    @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  episode     Episode?  @relation(fields: [episodeId], references: [id], onDelete: Cascade)
+  createdAt   DateTime  @default(now())
+
+  @@index([movieId, kind])
+  @@index([episodeId, kind])
+}
+
+model User {
+  id            String          @id @default(cuid())
+  displayName   String?
+  email         String?         @unique
+  passwordHash  String?
+  favorites     Favorite[]
+  watchProgress WatchProgress[]
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+}
+
+model Favorite {
+  userId    String
+  movieId   String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  movie     Movie    @relation(fields: [movieId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([userId, movieId])
+  @@index([movieId])
+}
+
+model WatchProgress {
+  id               String   @id @default(cuid())
+  userId           String
+  movieId          String
+  positionSeconds  Int      @default(0)
+  completed        Boolean  @default(false)
+  lastWatchedAt    DateTime @default(now())
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  movie            Movie    @relation(fields: [movieId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, movieId])
+  @@index([userId, lastWatchedAt])
+}
