@@ -59,7 +59,7 @@ export class CatalogService {
       where: { slug, status: ContentStatus.PUBLISHED },
       include: {
         genres: { include: { genre: true } },
-        media: true,
+        media: { where: { kind: { in: ["POSTER", "BACKDROP", "TRAILER"] } } },
         seasons: { orderBy: { number: "asc" }, include: { episodes: { orderBy: { number: "asc" } } } },
       },
     });
