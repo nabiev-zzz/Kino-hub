@@ -40,7 +40,7 @@ async function transcode(job: Job<TranscodeJob>): Promise<void> {
     await mkdir(dir, { recursive: true });
     await runFfmpeg([
       "-y", "-i", sourcePath, "-map", "0:v:0", "-map", "0:a:0?",
-      "-vf", `scale=-2:min(\${profile.height},ih)`,
+      "-vf", `scale=-2:min(${profile.height},ih)`,
       "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
       "-c:a", "aac", "-b:a", "128k", "-ac", "2",
       "-f", "hls", "-hls_time", "6", "-hls_playlist_type", "vod",
@@ -53,7 +53,7 @@ async function transcode(job: Job<TranscodeJob>): Promise<void> {
 
   const master = ["#EXTM3U", "#EXT-X-VERSION:3"];
   for (const profile of profiles) {
-    master.push(`#EXT-X-STREAM-INF:BANDWIDTH=${profile.bandwidth},RESOLUTION=\${Math.round(profile.height * 16 / 9)}x\${profile.height}`);
+    master.push(`#EXT-X-STREAM-INF:BANDWIDTH=${profile.bandwidth},RESOLUTION=${profile.width}x${profile.height}`);
     master.push(`${profile.name}/index.m3u8`);
   }
   await writeFile(path.join(target, "master.m3u8"), master.join("\n") + "\n", "utf8");
