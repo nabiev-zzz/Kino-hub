@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, OnModuleDestroy, OnModuleInit } from "@nestjs/common";
+import { BadRequestException, Injectable, OnModuleDestroy, OnModuleInit, ServiceUnavailableException } from "@nestjs/common";
 import { MediaKind, VideoJobStatus } from "@prisma/client";
 import { Queue, QueueEvents } from "bullmq";
 import IORedis from "ioredis";
@@ -11,10 +11,15 @@ export class VideoQueueService implements OnModuleInit, OnModuleDestroy {
   private connection?: IORedis;
   private queue?: Queue<VideoTranscodePayload>;
   private events?: QueueEvents;
+  private readonly enabled = process.env.VIDEO_TRANSCODE_ENABLED === "true";
 
   constructor(private readonly prisma: PrismaService) {}
 
   async onModuleInit(): Promise<void> {
+    if (!this.enabled) {
+      console.log("Video transcoding is disabled; uploads will remain as original MP4 files.");
+      return;
+    }
     const redisUrl = process.env.REDIS_URL;
     if (!redisUrl) throw new Error("REDIS_URL is required for video processing");
     this.connection = new IORedis(redisUrl, { maxRetriesPerRequest: null });
@@ -51,6 +56,7 @@ export class VideoQueueService implements OnModuleInit, OnModuleDestroy {
     }
   }
   async enqueueMovie(movieId: string, mediaAssetId: string, uploadSessionId?: string) {
+    if (!this.enabled) throw new ServiceUnavailableException("Video transcoding is disabled in the current storage mode");
     if (!mediaAssetId) throw new BadRequestException("mediaAssetId is required");
     const asset = await this.prisma.mediaAsset.findFirst({
       where: { id: mediaAssetId, movieId, kind: MediaKind.VIDEO, objectKey: { not: null } },
