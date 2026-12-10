@@ -53,3 +53,14 @@ KinoHub is a multilingual movie and series discovery platform with licensed onli
 6. Add the starter genre records with `npm run db:seed --workspace @kinohub/api`.
 
 The migration and seed steps require a reachable PostgreSQL instance. Do not put real credentials in Git.
+
+
+## Supabase database environment
+- Project: `KinoHub`
+- Project reference: `vyghyemahwzkhtqmjzfk`
+- Region: `eu-central-1` (Central Europe)
+- Project API URL: `https://vyghyemahwzkhtqmjzfk.supabase.co`
+- Initial schema migration has been applied and verified.
+- Eight starter genre rows have been inserted.
+- The API server must connect using a private PostgreSQL connection string stored as a server environment variable. Never expose it in browser code or commit it to Git.
+- Before enabling any Supabase Data API access, define and review Row Level Security policies. RLS is currently disabled on the nine application tables; see the security review before exposing the database directly to client applications.
