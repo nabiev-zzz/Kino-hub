@@ -105,8 +105,13 @@ export class StorageUploadService {
 
     if (session.status === UploadStatus.COMPLETED) {
       const asset = await this.prisma.mediaAsset.findFirst({ where: { objectKey: session.objectKey } });
-      const job = await this.prisma.videoJob.findFirst({ where: { uploadSessionId: session.id } });
-      return { uploadSessionId: session.id, mediaAssetId: asset?.id, videoJobId: job?.id, status: "COMPLETED" };
+      if (!asset) throw new NotFoundException("Completed upload has no media asset record");
+      let job = await this.prisma.videoJob.findFirst({ where: { uploadSessionId: session.id } });
+      if (!job) {
+        const queued = await this.videoQueue.enqueueMovie(session.movieId, asset.id, session.id);
+        return { uploadSessionId: session.id, mediaAssetId: asset.id, videoJobId: queued.videoJobId, status: "UPLOADED_AND_QUEUED" };
+      }
+      return { uploadSessionId: session.id, mediaAssetId: asset.id, videoJobId: job.id, status: job.status };
     }
     if (session.status !== UploadStatus.UPLOADING) {
       throw new BadRequestException("Upload session is not in an uploadable state");
