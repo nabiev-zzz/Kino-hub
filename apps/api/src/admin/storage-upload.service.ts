@@ -131,37 +131,44 @@ export class StorageUploadService {
     }
     if (session.status !== UploadStatus.UPLOADING || !session.uploadId) throw new BadRequestException("Upload session is not active");
 
-    const parts: { PartNumber: number; ETag: string }[] = [];
-    let marker: number | undefined;
-    let totalBytes = 0;
-    do {
-      const listed = await client.send(new ListPartsCommand({
-        Bucket: bucket, Key: session.objectKey, UploadId: session.uploadId,
-        PartNumberMarker: marker,
-      }));
-      for (const part of listed.Parts ?? []) {
-        if (!part.PartNumber || !part.ETag || part.Size === undefined) continue;
-        parts.push({ PartNumber: part.PartNumber, ETag: part.ETag });
-        totalBytes += part.Size;
-        if (part.PartNumber < Math.ceil(Number(session.totalBytes) / PART_SIZE) && part.Size < MIN_PART_SIZE) {
-          throw new BadRequestException("Multipart part is smaller than 5 MiB");
-        }
-      }
-      marker = listed.IsTruncated ? listed.NextPartNumberMarker : undefined;
-    } while (marker !== undefined);
-
-    const expectedParts = Math.ceil(Number(session.totalBytes) / PART_SIZE);
-    parts.sort((a, b) => a.PartNumber - b.PartNumber);
-    if (parts.length !== expectedParts || parts.some((part, index) => part.PartNumber !== index + 1) ||
-        totalBytes !== Number(session.totalBytes)) {
-      throw new BadRequestException("Not all upload parts are present or the total file size does not match");
+    let head;
+    try {
+      head = await client.send(new HeadObjectCommand({ Bucket: bucket, Key: session.objectKey }));
+    } catch {
+      head = undefined;
     }
+    if (!head) {
+      const parts: { PartNumber: number; ETag: string }[] = [];
+      let marker: number | undefined;
+      let totalBytes = 0;
+      do {
+        const listed = await client.send(new ListPartsCommand({
+          Bucket: bucket, Key: session.objectKey, UploadId: session.uploadId,
+          PartNumberMarker: marker,
+        }));
+        for (const part of listed.Parts ?? []) {
+          if (!part.PartNumber || !part.ETag || part.Size === undefined) continue;
+          parts.push({ PartNumber: part.PartNumber, ETag: part.ETag });
+          totalBytes += part.Size;
+          if (part.PartNumber < Math.ceil(Number(session.totalBytes) / PART_SIZE) && part.Size < MIN_PART_SIZE) {
+            throw new BadRequestException("Multipart part is smaller than 5 MiB");
+          }
+        }
+        marker = listed.IsTruncated ? listed.NextPartNumberMarker : undefined;
+      } while (marker !== undefined);
 
-    await client.send(new CompleteMultipartUploadCommand({
-      Bucket: bucket, Key: session.objectKey, UploadId: session.uploadId,
-      MultipartUpload: { Parts: parts },
-    }));
-    const head = await client.send(new HeadObjectCommand({ Bucket: bucket, Key: session.objectKey }));
+      const expectedParts = Math.ceil(Number(session.totalBytes) / PART_SIZE);
+      parts.sort((a, b) => a.PartNumber - b.PartNumber);
+      if (parts.length !== expectedParts || parts.some((part, index) => part.PartNumber !== index + 1) ||
+          totalBytes !== Number(session.totalBytes)) {
+        throw new BadRequestException("Not all upload parts are present or the total file size does not match");
+      }
+      await client.send(new CompleteMultipartUploadCommand({
+        Bucket: bucket, Key: session.objectKey, UploadId: session.uploadId,
+        MultipartUpload: { Parts: parts },
+      }));
+      head = await client.send(new HeadObjectCommand({ Bucket: bucket, Key: session.objectKey }));
+    }
     if (head.ContentLength !== Number(session.totalBytes) || head.ContentType !== session.mimeType) {
       throw new BadRequestException("Completed object size or MIME type does not match the upload session");
     }
