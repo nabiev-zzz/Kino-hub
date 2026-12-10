@@ -10,3 +10,19 @@
 - Keep admin access behind role-based permissions and MFA.
 - Log security-relevant events without logging passwords, tokens or payment data.
 - Back up production data and periodically test restoration.
+
+## Supabase Row Level Security
+
+RLS is enabled on all nine application tables.
+
+Client-facing SELECT policies:
+- `Movie`: published content only.
+- `Genre` and `MovieGenre`: genres linked to published content only.
+- `Season` and `Episode`: published series only.
+- `MediaAsset`: poster, backdrop and trailer metadata for published content only. Full video and subtitle asset URLs are not exposed through public client policies.
+
+No client-facing policies exist for `User`, `Favorite` or `WatchProgress`. Keep these tables behind the trusted server API. The API must verify the authenticated user on every personal-data request and must never trust a user ID supplied by the client.
+
+The server-side PostgreSQL credential is private and must never be sent to browsers or mobile clients. A privileged database connection can bypass ordinary RLS checks; therefore API authorization remains mandatory even with RLS enabled. Do not expose the service-role key or database password.
+
+Before enabling any new client operation, design a least-privilege RLS policy for that exact operation and test it with anon and authenticated roles.
