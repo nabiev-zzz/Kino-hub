@@ -34,3 +34,5 @@ Before enabling any new client operation, design a least-privilege RLS policy fo
 - Never add the real key to Git, client-side JavaScript, mobile app bundles, screenshots or public support messages.
 - This shared key is a temporary bootstrap control. Before public production, replace it with individual staff identities, role-based permissions, MFA, audit logging and rate limiting.
 - Do not place a privileged database key or connection string in the web app.
+- The Admin web session uses an HttpOnly, SameSite=Strict cookie; set Secure automatically in production. Keep `ADMIN_API_KEY` server-only in both web and API hosting environments.
+- The current shared-key admin login is a bootstrap implementation, not production staff identity. Add per-user accounts, MFA, CSRF protections, rate limiting and audit logs before opening admin access to a wider team.
