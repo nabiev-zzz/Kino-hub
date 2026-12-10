@@ -1,11 +1,12 @@
 import { Body, Controller, Get, Param, Patch, Post, Query, UseGuards } from "@nestjs/common";
 import { AdminKeyGuard } from "./admin.guard";
 import { AdminService } from "./admin.service";
+import { VideoQueueService } from "./video-queue.service";
 
 @Controller("admin/movies")
 @UseGuards(AdminKeyGuard)
 export class AdminController {
-  constructor(private readonly adminService: AdminService) {}
+  constructor(private readonly adminService: AdminService, private readonly videoQueue: VideoQueueService) {}
 
   @Get()
   list(@Query("page") page?: string, @Query("limit") limit?: string, @Query("status") status?: string) {
@@ -34,5 +35,10 @@ export class AdminController {
   @Post(":id/archive")
   archive(@Param("id") id: string) {
     return this.adminService.archive(id);
+  }
+
+  @Post(":id/transcode")
+  transcode(@Param("id") id: string, @Body() body: { mediaAssetId?: string }) {
+    return this.videoQueue.enqueueMovie(id, body?.mediaAssetId ?? "");
   }
 }
