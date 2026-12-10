@@ -1,0 +1,14 @@
+{
+  "name": "kinohub",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": ["apps/*", "packages/*"],
+  "scripts": {
+    "dev:web": "npm run dev --workspace @kinohub/web",
+    "build:web": "npm run build --workspace @kinohub/web",
+    "lint:web": "npm run lint --workspace @kinohub/web"
+  },
+  "engines": {
+    "node": ">=20.19.0"
+  }
+}
