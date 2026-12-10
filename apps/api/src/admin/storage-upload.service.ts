@@ -139,7 +139,7 @@ export class StorageUploadService {
     }
     if (!head) {
       const parts: { PartNumber: number; ETag: string }[] = [];
-      let marker: number | undefined;
+      let marker: string | undefined;
       let totalBytes = 0;
       do {
         const listed = await client.send(new ListPartsCommand({
