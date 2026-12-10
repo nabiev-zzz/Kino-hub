@@ -2,7 +2,7 @@
 
 const films = [
   { title: "Qasoskorlar", original: "The Avengers", year: "2012", slug: "qasoskorlar-2012", poster: "https://image.tmdb.org/t/p/w500/RYMX2wcKCBAr24UyPD7xwmjaTn.jpg", backdrop: "https://image.tmdb.org/t/p/w1280/9BBTo63ANSmhC4e6r62OJFuK2GL.jpg" },
-  { title: "Qasoskorlar: Altron davri", original: "Avengers: Age of Ultron", year: "2015", slug: "qasoskorlar-altron-davri-2015", poster: "https://image.tmdb.org/t/p/w500/t90Y3G8UGQp0f0DrP60wRu9gfrH.jpg" },
+  { title: "Qasoskorlar: Altron davri", original: "Avengers: Age of Ultron", year: "2015", slug: "qasoskorlar-altron-davri-2015", poster: "https://image.tmdb.org/t/p/w500/4ssDuvEDkSArWEdyBl2X5EHvYKU.jpg" },
   { title: "Qasoskorlar: Cheksizlik jangi", original: "Avengers: Infinity War", year: "2018", slug: "qasoskorlar-cheksizlik-jangi-2018", poster: "https://image.tmdb.org/t/p/w500/7WsyChQLEftFiDOVTGkv3hFpyyt.jpg" },
   { title: "Qasoskorlar: Intiho", original: "Avengers: Endgame", year: "2019", slug: "qasoskorlar-intiho-2019", poster: "https://image.tmdb.org/t/p/w500/or06FN3Dka5tukK1e9sl16pB3iy.jpg" },
 ];
