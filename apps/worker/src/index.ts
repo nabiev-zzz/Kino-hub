@@ -3,7 +3,7 @@ import IORedis from "ioredis";
 import { S3Client, GetObjectCommand, PutObjectCommand } from "@aws-sdk/client-s3";
 import { spawn } from "node:child_process";
 import { createWriteStream } from "node:fs";
-import { mkdir, mkdtemp, readdir, readFile, rm, stat } from "node:fs/promises";
+import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { pipeline } from "node:stream/promises";
 
@@ -91,7 +91,6 @@ async function transcode(job: Job<TranscodeJob>): Promise<void> {
       master.push(`#EXT-X-STREAM-INF:BANDWIDTH=${profile.bandwidth},RESOLUTION=${profile.width}x${profile.height}`);
       master.push(`${profile.name}/index.m3u8`);
     }
-    const { writeFile } = await import("node:fs/promises");
     await writeFile(path.join(outputDir, "master.m3u8"), master.join("\\n") + "\\n", "utf8");
     await uploadTree(outputDir, outputPrefix);
     await job.updateProgress(100);
