@@ -124,6 +124,9 @@ export class StorageUploadService {
       if (!asset) throw new NotFoundException("Completed upload has no media asset record");
       const job = await this.prisma.videoJob.findFirst({ where: { uploadSessionId: session.id } });
       if (!job) {
+        if (process.env.VIDEO_TRANSCODE_ENABLED !== "true") {
+          return { uploadSessionId: session.id, mediaAssetId: asset.id, status: "UPLOADED_ORIGINAL_ONLY" };
+        }
         const queued = await this.videoQueue.enqueueMovie(session.movieId, asset.id, session.id);
         return { uploadSessionId: session.id, mediaAssetId: asset.id, videoJobId: queued.videoJobId, status: "UPLOADED_AND_QUEUED" };
       }
@@ -184,6 +187,9 @@ export class StorageUploadService {
       await tx.uploadSession.update({ where: { id: session.id }, data: { status: UploadStatus.COMPLETED } });
       return created;
     });
+    if (process.env.VIDEO_TRANSCODE_ENABLED !== "true") {
+      return { uploadSessionId: session.id, mediaAssetId: asset.id, status: "UPLOADED_ORIGINAL_ONLY" };
+    }
     const queued = await this.videoQueue.enqueueMovie(session.movieId, asset.id, session.id);
     return { uploadSessionId: session.id, mediaAssetId: asset.id, videoJobId: queued.videoJobId, status: "UPLOADED_AND_QUEUED" };
   }
