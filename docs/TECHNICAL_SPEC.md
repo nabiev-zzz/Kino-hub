@@ -22,6 +22,16 @@ KinoHub is a multilingual movie and series discovery platform with licensed onli
 - Prisma schema includes users, genres, movies, seasons, episodes, media assets, favorites and watch progress.
 - Genre seed data is metadata only; no copyrighted films or video files are included.
 
+## Admin catalog API (initial foundation)
+All routes below require the `x-admin-key` header. Configure `ADMIN_API_KEY` only in the API hosting environment.
+- `GET /api/v1/admin/movies` — list all content, including drafts; supports page, limit and status filters.
+- `POST /api/v1/admin/movies` — create a movie or series in DRAFT status.
+- `PATCH /api/v1/admin/movies/:id` — update metadata and genre links.
+- `POST /api/v1/admin/movies/:id/publish` — publish content.
+- `POST /api/v1/admin/movies/:id/archive` — archive content.
+- The shared admin key is a temporary server-side protection mechanism, not the final staff identity system. Replace it with individual admin accounts, role-based access and MFA before public production use.
+- No browser-based Admin CMS interface has been built yet; these are protected API endpoints only.
+
 ## First release scope
 - Responsive discovery and catalog UI.
 - Authentication foundation.
@@ -54,7 +64,6 @@ KinoHub is a multilingual movie and series discovery platform with licensed onli
 
 The migration and seed steps require a reachable PostgreSQL instance. Do not put real credentials in Git.
 
-
 ## Supabase database environment
 - Project: `KinoHub`
 - Project reference: `vyghyemahwzkhtqmjzfk`
@@ -63,6 +72,4 @@ The migration and seed steps require a reachable PostgreSQL instance. Do not put
 - Initial schema migration has been applied and verified.
 - Eight starter genre rows have been inserted.
 - The API server must connect using a private PostgreSQL connection string stored as a server environment variable. Never expose it in browser code or commit it to Git.
-- Before enabling any Supabase Data API access, define and review Row Level Security policies. RLS is currently disabled on the nine application tables; see the security review before exposing the database directly to client applications.
-
 - RLS is enabled on all nine application tables. Public SELECT is limited to published catalog metadata, published series episodes/seasons, and poster/backdrop/trailer assets. User, favorites and watch-progress tables have no direct client policies.
