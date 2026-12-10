@@ -9,8 +9,8 @@ export class AdminKeyGuard implements CanActivate {
     const supplied = request.headers["x-admin-key"];
     const suppliedKey = Array.isArray(supplied) ? supplied[0] : supplied;
 
-    if (!configuredKey || !suppliedKey) {
-      throw new UnauthorizedException("Admin access is not configured");
+    if (!configuredKey || configuredKey.length < 32 || !suppliedKey) {
+      throw new UnauthorizedException("Admin access is not configured with a sufficiently strong key");
     }
 
     const expected = Buffer.from(configuredKey);
